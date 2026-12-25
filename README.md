@@ -2,6 +2,8 @@
 
 Know when snow is coming: a 7-day snow forecast and winter weather alerts for your ZIP code, on your eisy and ready for your programs. No account and no key.
 
+![Snow Watch nodes on the eisy](snow-watch.png)
+
 - A node for each of the next 7 days: No Snow, Light Snow, Snow, Heavy Snow or Snow Possible, with expected inches and chance of precipitation
 - Up to 3 winter alerts: winter storm, ice storm, blizzard, advisories and extreme cold, with what to do, the area and the text of the alert. Special Weather Statements appear only when they are about snow or ice
 - Alerts cover your whole county, or only the spot at your ZIP code if you choose
