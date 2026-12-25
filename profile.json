@@ -1,0 +1,318 @@
+{
+  "editors": [
+    {
+      "id": "ED_CONTROLLER_ST",
+      "ranges": [
+        {
+          "subset": "0,1",
+          "uom": "25",
+          "names": {
+            "0": "Not Connected",
+            "1": "Connected"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sn_ground",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1",
+          "names": {
+            "0": "No Snow On Ground",
+            "1": "Snow On Ground"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sn_day",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0-4",
+          "names": {
+            "0": "No Snow",
+            "1": "Light Snow",
+            "2": "Snow",
+            "3": "Heavy Snow",
+            "4": "Snow Possible"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sn_week",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0-6",
+          "names": {
+            "0": "Monday",
+            "1": "Tuesday",
+            "2": "Wednesday",
+            "3": "Thursday",
+            "4": "Friday",
+            "5": "Saturday",
+            "6": "Sunday"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sn_text",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0",
+          "names": {
+            "0": "None"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sn_in",
+      "ranges": [
+        {
+          "uom": "105",
+          "min": 0,
+          "max": 2000,
+          "step": 0.1,
+          "prec": 1
+        }
+      ]
+    },
+    {
+      "id": "sn_pct",
+      "ranges": [
+        {
+          "uom": "51",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "prec": 0
+        }
+      ]
+    },
+    {
+      "id": "sn_alert",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0-11",
+          "names": {
+            "0": "No Winter Alert",
+            "1": "Winter Storm Warning",
+            "2": "Winter Storm Watch",
+            "3": "Winter Weather Advisory",
+            "4": "Ice Storm Warning",
+            "5": "Blizzard Warning",
+            "6": "Snow Squall Warning",
+            "7": "Freezing Rain Or Fog",
+            "8": "Lake Effect Snow",
+            "9": "Winter Weather Statement",
+            "10": "Extreme Cold",
+            "11": "Other Winter Alert"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sn_min",
+      "ranges": [
+        {
+          "uom": "45",
+          "min": 0,
+          "max": 100000,
+          "step": 1,
+          "prec": 0
+        }
+      ]
+    }
+  ],
+  "nodedefs": [
+    {
+      "id": "controller",
+      "name": "SnowWatch",
+      "icon": "GenericCtl",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Status",
+          "editor": "ED_CONTROLLER_ST"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": [
+          {
+            "id": "REFRESH",
+            "name": "Update Now",
+            "native": "false"
+          },
+          {
+            "id": "RESTART",
+            "name": "Restart Plugin",
+            "native": "false"
+          }
+        ]
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "now",
+      "name": "Snow Now",
+      "icon": "Weather",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Ground",
+          "editor": "sn_ground"
+        },
+        {
+          "id": "GV1",
+          "name": "Snow Depth",
+          "editor": "sn_in"
+        },
+        {
+          "id": "GV2",
+          "name": "New Snow Last 24 Hours",
+          "editor": "sn_in"
+        },
+        {
+          "id": "GV3",
+          "name": "New Snow Last 48 Hours",
+          "editor": "sn_in"
+        },
+        {
+          "id": "GV4",
+          "name": "Forecast Next 3 Days",
+          "editor": "sn_in"
+        },
+        {
+          "id": "GV5",
+          "name": "Biggest Report From",
+          "editor": "sn_text"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": []
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "day",
+      "name": "Snow Day",
+      "icon": "Sensor",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Forecast",
+          "editor": "sn_day"
+        },
+        {
+          "id": "GV1",
+          "name": "Expected Snow",
+          "editor": "sn_in"
+        },
+        {
+          "id": "GV2",
+          "name": "Day",
+          "editor": "sn_week"
+        },
+        {
+          "id": "GV3",
+          "name": "Chance Of Precipitation",
+          "editor": "sn_pct"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": []
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "alert",
+      "name": "Winter Alert",
+      "icon": "Siren",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Alert",
+          "editor": "sn_alert"
+        },
+        {
+          "id": "GV1",
+          "name": "Minutes Left",
+          "editor": "sn_min"
+        },
+        {
+          "id": "GV2",
+          "name": "Headline",
+          "editor": "sn_text"
+        },
+        {
+          "id": "GV9",
+          "name": "What To Do",
+          "editor": "sn_text"
+        },
+        {
+          "id": "GV10",
+          "name": "Area",
+          "editor": "sn_text"
+        },
+        {
+          "id": "GV3",
+          "name": "Details 1",
+          "editor": "sn_text"
+        },
+        {
+          "id": "GV4",
+          "name": "Details 2",
+          "editor": "sn_text"
+        },
+        {
+          "id": "GV5",
+          "name": "Details 3",
+          "editor": "sn_text"
+        },
+        {
+          "id": "GV6",
+          "name": "Details 4",
+          "editor": "sn_text"
+        },
+        {
+          "id": "GV7",
+          "name": "Details 5",
+          "editor": "sn_text"
+        },
+        {
+          "id": "GV8",
+          "name": "Details 6",
+          "editor": "sn_text"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": []
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    }
+  ]
+}
