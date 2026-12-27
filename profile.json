@@ -156,6 +156,11 @@
             "id": "RESTART",
             "name": "Restart Plugin",
             "native": "false"
+          },
+          {
+            "id": "TESTALERT",
+            "name": "Send Test Alert",
+            "native": "false"
           }
         ]
       },
