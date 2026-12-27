@@ -25,6 +25,8 @@ REPORTS = 'https://mesonet.agron.iastate.edu/geojson/lsr.geojson?states=%s&hours
 ALERTS = 'https://api.weather.gov/alerts/active?point=%.4f,%.4f'
 ZONE_ALERTS = 'https://api.weather.gov/alerts/active?zone=%s'
 ZIP_URL = 'https://api.zippopotam.us/us/%s'
+ADDRESS_URL = ('https://geocoding.geo.census.gov/geocoder/locations/onelineaddress'
+               '?benchmark=Public_AR_Current&format=json&address=%s')
 AGENT = 'eisy-snow-watch'
 DAYS = ('Snow Today', 'Snow Tomorrow', 'Snow Day 3', 'Snow Day 4', 'Snow Day 5', 'Snow Day 6', 'Snow Day 7')
 NEAR_STATES = (
@@ -344,11 +346,54 @@ def number(value, default, low, high):
         return default
 
 
+def find_address(persist_dir, address):
+    """Position and state of a street address (US Census), remembered once found."""
+    path = os.path.join(persist_dir, 'address.json')
+    try:
+        with open(path) as f:
+            place = json.load(f)
+    except (OSError, ValueError):
+        place = {}
+    if place.get('address') != address:
+        reply = json.loads(fetch(ADDRESS_URL % urllib.parse.quote(address)))
+        matches = reply['result']['addressMatches']
+        if not matches:
+            return None
+        found = matches[0]
+        place = {'address': address, 'lat': round(float(found['coordinates']['y']), 4),
+                 'lon': round(float(found['coordinates']['x']), 4), 'state': found['addressComponents']['state']}
+        os.makedirs(persist_dir, exist_ok=True)
+        with open(path, 'w') as f:
+            json.dump(place, f)
+    return place
+
+
+def try_address(persist_dir, params):
+    """(address, place or None, what went wrong)"""
+    address = ' '.join(str(params.get('address') or '').split())
+    if not address:
+        return address, None, ''
+    try:
+        place = find_address(persist_dir, address)
+        return address, place, '' if place else 'was not found'
+    except Exception as ex:
+        LOGGER.warning('Snow Watch: address lookup failed: %s', type(ex).__name__)
+        return address, None, 'could not be looked up'
+
+
 def location(ctl, params):
     """(position, state or '')"""
     lat, lon = str(params.get('latitude') or '').strip(), str(params.get('longitude') or '').strip()
     zip_code = str(params.get('zip_code') or '').strip()[:5]
     place = {}
+    ctl._warn = ''
+    address, found, why = ('', None, '') if (lat and lon) else try_address(ctl.persist_dir, params)
+    if found:
+        return (found['lat'], found['lon']), found['state']
+    if address:
+        if not re.fullmatch(r'\d{5}', zip_code):
+            raise ValueError('your address %s; check it or enter a zip_code' % why)
+        ctl._warn = 'Snow Watch: your address %s, so the ZIP code is being used. Include street, town and state.' % why
     if re.fullmatch(r'\d{5}', zip_code):
         path = os.path.join(ctl.persist_dir, 'location.json')
         try:
@@ -365,7 +410,7 @@ def location(ctl, params):
     if lat or lon:
         return (float(lat), float(lon)), place.get('state', '')
     if not place:
-        raise ValueError('enter your 5 digit zip_code in the settings')
+        raise ValueError('enter your address or 5 digit zip_code in the settings')
     return (place['lat'], place['lon']), place['state']
 
 
@@ -449,5 +494,5 @@ def refresh_now(ctl):
                 notice(ctl, 'Snow Watch cannot read %s. Values may be old.' % ' and '.join(failed))
         else:
             ctl._fails = 0
-            notice(ctl, '')
+            notice(ctl, getattr(ctl, '_warn', ''))
         ctl.setDriver('ST', 0 if len(failed) == 4 else 1)
