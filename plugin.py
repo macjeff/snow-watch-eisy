@@ -113,6 +113,11 @@ class Controller(udi_interface.Node):
         pass
 
     def parameterHandler(self, params, *args, **kwargs):
+        if params and 'address' not in params:
+            # people updating from an older version have no address line yet
+            rows = udi_interface.Custom(self.poly, 'customparams')
+            rows.load({'address': '', **params})
+            rows['address'] = ''
         self._params = dict(params or {})
         if getattr(self, '_ready', False):
             import sn_nodes
