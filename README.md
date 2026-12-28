@@ -17,8 +17,6 @@ Program ideas: get a message when tomorrow's forecast is Snow or Heavy Snow, or 
 
 Good to know: United States only (snow depth: the lower 48). Official snow amounts usually cover the first few days; later days show Snow Possible. It checks every 30 minutes and can stop working without notice, so do not rely on it as your only warning. A street address is looked up with the free US Census Bureau service, and a ZIP code with the free zippopotam.us service, to find your map position. Data: National Weather Service, NOAA National Snow Analysis, and Local Storm Reports through the Iowa Environmental Mesonet. Not affiliated with NOAA or Iowa State University.
 
-FULLY COMPATIBLE WITH NEW EISY PLUGINS.
-
 ## Phone alerts (UD Mobile)
 
 Supports direct UD Mobile alerts, with no program to write: winter alerts from the National Weather Service for your area, and snow on the ground. Off until you turn them on.
@@ -60,3 +58,5 @@ The messages this plugin shows on its own page about a problem (a failed sign-in
 
 1.0.0 - December 25, 2026
 - First store release.
+
+FULLY COMPATIBLE WITH NEW EISY PLUGINS.
