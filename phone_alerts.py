@@ -5,6 +5,7 @@ What was already sent is kept in persist/ so a restart does not repeat it."""
 import json
 import logging
 import os
+import re
 import threading
 import time
 
@@ -141,6 +142,35 @@ def check(ctl, p, state):
     return due
 
 
+def notice_targets(p):
+    """(phone, alexa): the two settings "Alert on plugin problem to UD Mobile" and "... to Alexa"."""
+    low = {str(k).strip().lower(): str(v).strip().lower() for k, v in p.items()}
+    return tuple(low.get('alert on plugin problem to ' + to, '') in ('yes', 'on', 'true', '1') for to in ('ud mobile', 'alexa'))
+
+
+def send_notices(ctl, p, state, title):
+    """The messages on the plugin's own page: each one is sent once, when it first appears."""
+    phone, alexa = notice_targets(p)
+    if not (phone or alexa):
+        return
+    notices = ctl.poly.Notices
+    raw = dict(getattr(notices, '_rawdata', None) or {})
+    seen = state.get('_notices', [])
+    for key in sorted(raw):
+        if key in seen or re.match(r'alert\d+$', key):  # warning text: the plugin's own alerts cover it
+            continue
+        words = re.sub(r'<[^>]*>', ' ', str(raw[key]))
+        words = ' '.join(words.split())[:240]
+        if not words:
+            continue
+        if phone:
+            send(ctl, title, words, dict(p, alert_group=str(p.get('notice_group', '')).strip() or p.get('alert_group', '')))
+        if alexa:
+            import say_alerts
+            say_alerts.drop(title, '%s. %s' % (title, say_alerts._tidy(words)), say_alerts._device(p), False)
+    state['_notices'] = sorted(raw)
+
+
 def _run(ctl, attr):
     from phone_rules import TITLE
     path = os.path.join(ctl.persist_dir, 'phone_state.json')
@@ -153,6 +183,11 @@ def _run(ctl, attr):
     while True:
         try:
             p = getattr(ctl, attr, None) or {}
+            had = list(state.get('_notices', []))
+            send_notices(ctl, p, state, TITLE)
+            if state.get('_notices', []) != had:
+                with open(path, 'w', encoding='utf-8') as f:
+                    json.dump(state, f)
             if enabled(p):
                 before = dict(state)
                 by_group = {}
