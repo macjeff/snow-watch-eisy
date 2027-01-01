@@ -1,4 +1,4 @@
-"""Spoken Alexa alerts. Needs the Alexa Devices plugin, version 2.1 or newer, on the same eisy;
+"""Spoken Alexa alerts. Needs the Alexa Devices plugin, version 2.1 or newer (2.2 or newer to name an Echo), on the same eisy;
 it picks a small request file up from a shared folder. No key and no ISY access are needed.
 Off until the setting alexa_alerts = yes. The same rules as the phone alerts (phone_rules.py) decide
 what is spoken; a plugin without that file calls say() itself."""
@@ -24,27 +24,35 @@ def enabled(p):
 
 
 def parse(value, device):
-    """(text, device, announce). [device 14] or [announce] at the front choose the Echo or a chime."""
+    """(text, device, announce). [device 14], [device Jeffs office] or [announce] at the front choose the Echo or a chime."""
     announce = False
     while True:
         m = re.match(r'^\s*\[([^\]]*)\]\s*(.*)$', value, re.S)
         if not m:
             return value.strip(), device, announce
         word = m.group(1).strip().lower()
-        d = re.match(r'^device\s+(\d+)$', word)
+        d = re.match(r'^device\s+(.+)$', word)
         if d:
-            device = int(d.group(1))
+            device = _as_device(d.group(1))
         elif word == 'announce':
             announce = True
         value = m.group(2)
 
 
-def _device(p):
-    """alexa_device: the Echo's number in the Alexa Devices Target list; empty or 0 = All Devices."""
-    try:
-        return max(0, int(str((p or {}).get('alexa_device', '')).strip()))
-    except ValueError:
+def _as_device(value):
+    """0 = All Devices, an Echo's number, or an Echo's name (text)."""
+    text = ' '.join(str(value or '').split())
+    if text.lower() in ('', 'all', 'all devices'):
         return 0
+    try:
+        return max(0, int(text))
+    except ValueError:
+        return text
+
+
+def _device(p):
+    """alexa_device: the Echo's number or name from the Alexa Devices Target list; empty, 0 or All = All Devices."""
+    return _as_device((p or {}).get('alexa_device', ''))
 
 
 def _tidy(text):
@@ -60,7 +68,7 @@ def _folder_check(folder, mine):
             if name.startswith(mine) and time.time() - os.path.getmtime(path) > SPOOL_WAIT:
                 os.unlink(path)
                 LOGGER.warning('A spoken alert was not picked up. It needs the Alexa Devices plugin, '
-                               'version 2.1 or newer, running and signed in to Amazon.')
+                               'version 2.1 or newer (2.2 or newer to name an Echo), running and signed in to Amazon.')
     except OSError:
         pass
 
