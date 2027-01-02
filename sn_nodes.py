@@ -492,7 +492,7 @@ def refresh_now(ctl):
             LOGGER.warning('Snow Watch: alerts: %s', ex)
         if failed:
             ctl._fails += 1
-            if ctl._fails >= 3:
+            if ctl._fails >= 24:  # about 2 hours of failed refreshes: the weather service is often slow for a while
                 notice(ctl, 'Snow Watch cannot read %s. Values may be old.' % ' and '.join(failed))
         else:
             ctl._fails = 0

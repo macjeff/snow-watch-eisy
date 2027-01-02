@@ -2,20 +2,45 @@
 
 NEW in 1.1: Now supports UD Mobile and Alexa direct alerts (requires the [Alexa Devices plugin](https://github.com/macjeff/alexa-devices-eisy)).
 
-Know when snow is coming: a 7-day snow forecast and winter weather alerts for your actual street address, on your eisy and ready for your programs. No account and no key.
+Shows the snow forecast, new snow, snow depth and winter alerts for your address or ZIP code.
 
-![Snow Watch nodes on the eisy](snow-watch.png)
+**Area covered:** Alerts cover your whole county (**area** = county, the default). To get only alerts for the spot your address or ZIP code points to, set **area** to zip. Snow totals are those reported within **report_miles** of your address or ZIP code.
 
-- Enter your street address so the forecast is for your house, or just a ZIP code
-- A node for each of the next 7 days: No Snow, Light Snow, Snow, Heavy Snow or Snow Possible, with expected inches and chance of precipitation
-- Up to 3 winter alerts: winter storm, ice storm, blizzard, advisories and extreme cold, with what to do, the area and the text of the alert. Special Weather Statements appear only when they are about snow or ice
-- Alerts cover your whole county, or only the spot at your address or ZIP code if you choose
-- Snow depth on the ground, and the largest new snowfall reported near you in the last 24 and 48 hours
-- Alerts clear by themselves when they end
+### Set it up
+1. Type your street address in **address** (for example 100 Main St, Springfield, IL), or just your 5 digit ZIP code in **zip_code**.
+2. Press **Save Changes**, then wait a minute.
 
-Program ideas: get a message when tomorrow's forecast is Snow or Heavy Snow, or when a winter alert starts.
+No account or key is needed.
 
-Good to know: United States only (snow depth: the lower 48). Official snow amounts usually cover the first few days; later days show Snow Possible. It checks every 30 minutes and can stop working without notice, so do not rely on it as your only warning. A street address is looked up with the free US Census Bureau service, and a ZIP code with the free zippopotam.us service, to find your map position. Data: National Weather Service, NOAA National Snow Analysis, and Local Storm Reports through the Iowa Environmental Mesonet. Not affiliated with NOAA or Iowa State University.
+### What you will see
+- **Snow Now**: snow depth on the ground, new snow in the last 24 and 48 hours, and the forecast total for the next 3 days.
+- **Snow Today, Snow Tomorrow, Snow Day 3 to 7**: No Snow, Light Snow, Snow, Heavy Snow or Snow Possible, with inches, weekday and chance of precipitation.
+- **Winter Alert 1 to 3**: winter storm, ice storm, blizzard and advisory alerts, with headline, what to do, area and the full text in Details 1 to 6. Special Weather Statements appear only when they are about snow or ice.
+
+**Days 4 to 7** often have no official snow amount yet, so they show **Snow Possible** and the chance of precipitation.
+**New snow** is the largest amount reported near you, so it can be 0 until someone reports.
+**Snow depth** is a daily NOAA estimate.
+
+### Buttons on the controller
+- **Update Now**: check again right away. It checks by itself every 30 minutes.
+- **Restart Plugin**: restarts the plugin if it stops updating.
+
+### Make alert programs
+- **If** Winter Alert 1 Status is not No Winter Alert, **Then** send your notification.
+- **If** Snow Tomorrow Status is Snow or Heavy Snow, **Then** send your notification.
+
+### Settings
+- **address**: your U.S. street address with town and state. It is used instead of the ZIP code, so results are for your house. It is sent to the free US Census Bureau lookup to find the map position, and stays in your plugin settings. If it is not found, the ZIP code is used. Fill in both address and zip_code: the address is used, and the ZIP code is the backup.
+- **zip_code**: your U.S. ZIP code. It is sent once to the free zippopotam.us service to find your map position.
+- **report_miles**: how far to look for measured snowfall reports. Default 25.
+- **latitude**, **longitude**: optional. Fill both to use an exact spot.
+- **area**: zip shows only alerts for the spot your address or ZIP code points to. county (default) shows alerts anywhere in your county, which includes that spot. both means your spot and the whole county, the same list as county.
+- **full_text_on_dashboard**: yes (default) puts the whole text of each winter alert on the page of this plugin. no leaves the page clear. An alert and its text are removed on their own when the alert ends.
+- **states**: optional, such as VA,MD,DC. Blank uses your state and the ones next to it.
+
+United States only (snow depth: the lower 48).
+
+Data: National Weather Service forecast (api.weather.gov), NOAA National Snow Analysis (depth, an estimate updated during the day) and Local Storm Reports read through the Iowa Environmental Mesonet. Official snow amounts cover about the first 3 days; later days show Snow Possible. United States only (depth: the lower 48). Not affiliated with NOAA or Iowa State University.
 
 ## Phone alerts (UD Mobile)
 
@@ -56,27 +81,14 @@ Good to know:
 
 `alert_skip` applies to both. Alerts are checked once a minute, starting a few minutes after the plugin starts. They are extra notice only.
 
-## Plugin notices
-
-The messages this plugin shows on its own page about a problem (a failed sign-in, a lost connection and the like) can also alert you. Each is a separate setting, off until you add it: add a custom parameter named `Alert on plugin problem to UD Mobile` with the value `yes`, and/or one named `Alert on plugin problem to Alexa` with the value `yes`, then Save. Optional: `notice_group` sends the UD Mobile ones to another group than `alert_group`. Each problem is sent once, when it first appears. Alexa speaks on the Echo or speaker group set in `alexa_device` (empty is every Echo) and needs the Alexa Devices plugin.
-
 ## Changelog
+
+1.1.4 - January 1, 2027
+- Waits about 2 hours of failed refreshes before warning that a data source cannot be read (it was about 15 minutes), because the weather services are often slow for a while.
 
 1.1.3 - December 30, 2026
 - The Echo for Alexa alerts can be chosen by its name (for example Kitchen) or its number. The Alexa instructions are rewritten step by step. Names need Alexa Devices 2.2 or newer.
 
-### 1.1.0 - December 27, 2026
+## Plugin notices
 
-- New: direct UD Mobile alerts and Alexa alerts, off until you turn them on
-- New: Send Test Alert command on the controller node
-
-1.0.2 - December 27, 2026
-- A message on the plugin page asks you to type in your street address and goes away when you do. The address box is now added for people who update.
-
-1.0.1 - December 27, 2026
-- New address setting: use your actual street address instead of only a ZIP code.
-
-1.0.0 - December 25, 2026
-- First store release.
-
-FULLY COMPATIBLE WITH NEW EISY PLUGINS.
+The messages this plugin shows on its own page about a problem (a failed sign-in, a lost connection and the like) can also alert you. Each is a separate setting, off until you add it: add a custom parameter named `Alert on plugin problem to UD Mobile` with the value `yes`, and/or one named `Alert on plugin problem to Alexa` with the value `yes`, then Save. Optional: `notice_group` sends the UD Mobile ones to another group than `alert_group`. Each problem is sent once, when it first appears. Alexa speaks on the Echo or speaker group set in `alexa_device` (empty is every Echo) and needs the Alexa Devices plugin.
